@@ -12,10 +12,9 @@ class TicketController extends Controller
     {
         $validated = $request->validate([
             'status' => 'required|in:new,in_progress,done',
-            'user_id' => 'required|exists:users,id',
         ]);
 
-        $user = User::find($validated['user_id']);
+        $user = auth()->user();
 
         if($user->role !== 'manager') {
             return response()->json(['error' => 'Только менеджер может менять статус'], 403);

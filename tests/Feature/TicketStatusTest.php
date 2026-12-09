@@ -13,18 +13,12 @@ class TicketStatusTest extends TestCase
 
     private function createManager()
     {
-        return User::factory()->create([
-            'email' => 'manager@example.com',
-            'role' => 'manager',
-        ]);
+        return User::factory()->create(['role' => 'manager']);
     }
 
     private function createUser()
     {
-        return User::factory()->create([
-            'email' => 'user@example.com',
-            'role' => 'user',
-        ]);
+        return User::factory()->create(['role' => 'user']);
     }
 
     public function test_manager_can_change_status()
@@ -38,9 +32,8 @@ class TicketStatusTest extends TestCase
             'user_id' => $user->id,
         ]);
 
-        $response = $this->patchJson("/api/tickets/{$ticket->id}/status", [
+        $response = $this->actingAs($manager)->patchJson("/api/tickets/{$ticket->id}/status", [
             'status' => 'in_progress',
-            'user_id' => $manager->id,
         ]);
 
         $response->assertStatus(200);
@@ -57,9 +50,8 @@ class TicketStatusTest extends TestCase
             'user_id' => $user->id,
         ]);
 
-        $response = $this->patchJson("/api/tickets/{$ticket->id}/status", [
+        $response = $this->actingAs($user)->patchJson("/api/tickets/{$ticket->id}/status", [
             'status' => 'in_progress',
-            'user_id' => $user->id,
         ]);
 
         $response->assertStatus(403);
@@ -77,9 +69,8 @@ class TicketStatusTest extends TestCase
             'user_id' => $user->id,
         ]);
 
-        $response = $this->patchJson("/api/tickets/{$ticket->id}/status", [
+        $response = $this->actingAs($manager)->patchJson("/api/tickets/{$ticket->id}/status", [
             'status' => 'new',
-            'user_id' => $manager->id,
         ]);
 
         $response->assertStatus(422);
